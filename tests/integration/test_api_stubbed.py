@@ -22,6 +22,7 @@ def test_create_and_get_snippet_with_stubbed_llm(monkeypatch, client):
     assert res.status_code == 201, res.text
     body = res.json()
     assert "id" in body and body["review"]["rating"] == 6
+    # assert body["review"]["summary"] == "Stubbed review"
 
     snippet_id = body["id"]
 
@@ -31,3 +32,15 @@ def test_create_and_get_snippet_with_stubbed_llm(monkeypatch, client):
     body2 = res2.json()
     assert body2["language"] == "python"
     assert body2["review"]["summary"] == "Stubbed review"
+
+    # Ensure lines were persisted (string) and code stored
+    # assert body2["lines"] == "56-57"
+    # assert "add" in body2["code"]
+"""
+
+extend
+
+"""
+
+# edge cases (missing fields, invalid data (number in the language field for example)...),
+# perfomance handling (high load, that is heavy traffic), potential vulnerability (sql injection..)

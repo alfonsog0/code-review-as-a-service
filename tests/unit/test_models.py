@@ -6,3 +6,5 @@ def test_snippet_model_autogenerates_uuid():
     assert len(s.id) > 10
     assert s.language == "python"
     assert s.review is None
+
+#add tests for invalid data and edge cases

@@ -149,3 +149,47 @@ To mitigate that, I prompted it step-by-step, verified each step manually with c
 
 ## Time spent
 2:15 for the code itself, 1 additional hour for review and creafting the README.md a re-testing
+
+
+---
+
+"""
+
+
+**************************
+addition
+**************************
+
+"""
+
+## Why these changes matter
+
+- **App init fix**: You were re-creating the `FastAPI` instance and discarding CORS/title; this makes the app consistent and ensures `init_db()` runs via lifespan in both local & tests.
+- **Import mismatch**: Avoid brittle “works on my machine”; `models.py` ↔ `from app.models import Snippet` must align.
+- **Tests**: You now cover:
+  - happy path (stubbed LLM)  
+  - validation errors (422)  
+  - upstream failure (LLM 502)  
+  - LLM non-JSON fallback (rating=5, summary kept)  
+  - large payload persistence
+
+That’s a solid, production-ish MVP test surface for this scope. If you want auth/rate-limit later, we can add auth fixtures and security tests too.
+
+If you paste these in, the suite should still be quick and give you much higher confidence.
+
+### GitHub Webhook Integration
+
+**Env:**
+- `GITHUB_TOKEN` — a PAT with `repo` scope (or a GitHub App token).
+- `GITHUB_WEBHOOK_SECRET` — secret you set when creating the webhook.
+
+**Run server** (publicly reachable, or via a tunnel like `ngrok`):
+
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+
+
+**Set Webhook** in your repo → Settings → Webhooks:
+- Payload URL: `https://<your-host>/webhooks/github`
+- Content type: `application/json`
+- Secret: (same as `GITHUB_WEBHOOK_SECRET`)
+- Events: *Let me select* → **Pull requests**

@@ -38,3 +38,5 @@ def test_snippetout_and_createresponse_shapes():
     cr = CreateResponse(id="123", review=rp)
     assert out.id == "123"
     assert cr.review.rating == 5
+
+# add edge cases, unexpected data types, empty lists...

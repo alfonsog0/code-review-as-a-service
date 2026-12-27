@@ -14,9 +14,32 @@ from app.db import get_session
 from app.models import Snippet
 from app.schemas import SnippetCreate, SnippetOut, CreateResponse, ReviewPayload
 import app.llm as llm
+"""
+--> import webhooks
+"""
+from app.webhooks import router as webhooks_router
 
 
-app = FastAPI(title="Code Review-as-a-Service", version="0.1.0")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    data_dir = os.path.dirname(os.getenv("DB_PATH", "/data/app.db"))
+    if data_dir and not os.path.exists(data_dir):
+        os.makedirs(data_dir, exist_ok=True)
+    init_db()
+    yield  # runs while app is active
+
+
+#app = FastAPI(title="Code Review-as-a-Service", version="0.1.0")
+app = FastAPI(
+    title="Code Review-as-a-Service",
+    version="0.1.0",
+    lifespan=lifespan
+)
+
+"""
+addition
+"""
+app.include_router(webhooks_router)
 
 # Optional: permissive CORS for local testing
 app.add_middleware(
@@ -27,15 +50,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    data_dir = os.path.dirname(os.getenv("DB_PATH", "/data/app.db"))
-    if data_dir and not os.path.exists(data_dir):
-        os.makedirs(data_dir, exist_ok=True)
-    init_db()
-    yield  # runs while app is active
-
-app = FastAPI(lifespan=lifespan)
+#app = FastAPI(lifespan=lifespan)
 
 @app.get("/")
 def root():
@@ -51,7 +66,7 @@ def create_snippet(payload: SnippetCreate, session: Session = Depends(get_sessio
     session.add(snippet)
     session.commit()
     session.refresh(snippet)
-
+ 
     try:
         review = llm.review_code(snippet.language, snippet.code, snippet.lines)
     except Exception as e:

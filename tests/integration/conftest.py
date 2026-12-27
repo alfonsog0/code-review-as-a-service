@@ -27,3 +27,8 @@ def client():
         init_db()
         with TestClient(app) as c:
             yield c
+
+# additional fixtures for error handling
+# ...
+
+# current setup focuses on providing a clean env for tests

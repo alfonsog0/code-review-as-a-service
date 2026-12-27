@@ -12,3 +12,5 @@ class Snippet(SQLModel, table=True):
     lines: Optional[str] = None
     # Store structured review as JSON; works on SQLite (text) and Postgres (native JSON)
     review: Optional[Dict[str, Any]] = Field(default=None, sa_column=Column(SAJSON))
+
+
